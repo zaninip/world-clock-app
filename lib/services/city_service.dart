@@ -22,7 +22,7 @@ class CityService {
 
     try {
       final url = Uri.parse(
-        'http://api.geonames.org/searchJSON?'
+        'https://secure.geonames.org/searchJSON?'
         'name_startsWith=$query'
         '&maxRows=50'
         '&username=$_username'

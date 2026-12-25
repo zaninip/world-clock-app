@@ -56,7 +56,7 @@ class LocationService {
   static Future<String> _getTimezoneFromAPI(double lat, double lng) async {
     try {
       final url = Uri.parse(
-        'http://api.geonames.org/timezoneJSON?'
+        'https://secure.geonames.org/timezoneJSON?'
         'lat=$lat'
         '&lng=$lng'
         '&username=$_geonamesUsername'
