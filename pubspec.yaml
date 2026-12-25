@@ -35,6 +35,7 @@ dependencies:
   http: ^1.1.0             # Per chiamate API (opzionale)
   geolocator: ^10.1.0      # Per ottenere la posizione (opzionale)
   shared_preferences: ^2.2.2
+  google_mobile_ads: ^5.3.1  # AdMob banner ads
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8

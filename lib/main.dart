@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'models/city.dart';
 import 'services/location_service.dart';
 import 'services/favorites_service.dart';
+import 'widgets/ad_banner.dart';
 import 'widgets/city_search.dart';
 import 'widgets/world_clock.dart';
 
@@ -11,6 +13,8 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   tz.initializeTimeZones();
+  // Initialize AdMob (required before loading any banner).
+  MobileAds.instance.initialize();
   runApp(const MyApp());
 }
 
@@ -393,7 +397,7 @@ class _WorldClockPageState extends State<WorldClockPage> {
         child: SafeArea(
           child: Stack(
             children: [
-              // L'orologio occupa tutto lo spazio
+              // The clock fills the space, with the ad banner at the bottom
               Column(
                 children: [
                   const SizedBox(height: 100),
@@ -402,6 +406,8 @@ class _WorldClockPageState extends State<WorldClockPage> {
                         ? const Center(child: CircularProgressIndicator())
                         : _buildClockArea(),
                   ),
+                  // Ad banner anchored to the bottom of the screen
+                  const AdBanner(),
                 ],
               ),
               // La barra di ricerca si sovrappone sopra
