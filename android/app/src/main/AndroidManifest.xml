@@ -9,11 +9,11 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
-        <!-- AdMob App ID. This is currently Google's official TEST ID.
-             TODO: replace with the real App ID before publishing. -->
+        <!-- AdMob App ID, also used in debug builds to load the consent form.
+             Debug builds still show test ads only (see ads_service.dart). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-3666162696980111~4443576108" />
         <!-- Merged into the AdMob SDK activity: it runs in its own task when an ad
              is tapped, so keep it out of the recent apps list. -->
         <activity

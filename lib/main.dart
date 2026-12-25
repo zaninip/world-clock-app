@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'models/city.dart';
+import 'services/ads_service.dart';
 import 'services/location_service.dart';
 import 'services/favorites_service.dart';
 import 'widgets/ad_banner.dart';
@@ -13,8 +13,6 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   tz.initializeTimeZones();
-  // Initialize AdMob (required before loading any banner).
-  MobileAds.instance.initialize();
   runApp(const MyApp());
 }
 
@@ -65,7 +63,21 @@ class _WorldClockPageState extends State<WorldClockPage> {
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: 0);
-    _loadInitialTime();
+    _start();
+  }
+
+  /// Loads the clock first, so that the consent form does not overlap the
+  /// location permission dialog.
+  Future<void> _start() async {
+    final initialTime = _loadInitialTime();
+    if (!AdsService.isSupported) return initialTime;
+    try {
+      // Do not wait forever if the device cannot get a location.
+      await initialTime.timeout(const Duration(seconds: 15));
+    } catch (e) {
+      debugPrint('Initial time not ready: $e');
+    }
+    if (mounted) await AdsService.start();
   }
 
   /// Carica l'ora iniziale: prima controlla i preferiti, poi l'ora locale
@@ -409,6 +421,24 @@ class _WorldClockPageState extends State<WorldClockPage> {
                   // Ad banner anchored to the bottom of the screen
                   const AdBanner(),
                 ],
+              ),
+              // Lets users change their ad consent (shown only where required)
+              ValueListenableBuilder<bool>(
+                valueListenable: AdsService.privacyOptionsRequired,
+                builder: (context, required, _) => required
+                    ? Positioned(
+                        top: 80,
+                        left: 12,
+                        child: IconButton(
+                          tooltip: 'Ad privacy settings',
+                          onPressed: AdsService.showPrivacyOptions,
+                          icon: const Icon(
+                            Icons.privacy_tip_outlined,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
               // La barra di ricerca si sovrappone sopra
               Positioned(

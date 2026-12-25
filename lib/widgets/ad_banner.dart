@@ -1,28 +1,13 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../services/ads_service.dart';
 
 /// AdMob banner anchored to the bottom of the screen.
 ///
-/// Uses an adaptive banner that fits the screen width.
-/// It is currently configured with Google's official **test IDs**.
-/// Before publishing to the store, replace [_androidTestAdUnitId]
-/// with the real Ad Unit ID from AdMob.
+/// Uses an adaptive banner that fits the screen width. It stays hidden until
+/// [AdsService] reports that ads are allowed.
 class AdBanner extends StatefulWidget {
   const AdBanner({super.key});
-
-  // Google's official TEST ID for Android adaptive banners.
-  // TODO: replace with the real Ad Unit ID before publishing.
-  static const String _androidTestAdUnitId =
-      'ca-app-pub-3940256099942544/9214589741';
-
-  static String get adUnitId {
-    if (Platform.isAndroid) {
-      return _androidTestAdUnitId;
-    }
-    // Fallback (no ads configured on other platforms).
-    return _androidTestAdUnitId;
-  }
 
   @override
   State<AdBanner> createState() => _AdBannerState();
@@ -49,7 +34,7 @@ class _AdBannerState extends State<AdBanner> {
     if (size == null || !mounted || width != _requestedWidth) return;
 
     final banner = BannerAd(
-      adUnitId: AdBanner.adUnitId,
+      adUnitId: AdsService.bannerAdUnitId,
       size: size,
       request: const AdRequest(),
       listener: BannerAdListener(
@@ -83,9 +68,14 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   Widget build(BuildContext context) {
-    // Show the banner on Android only (the only configured platform).
-    if (!Platform.isAndroid) return const SizedBox.shrink();
+    return ValueListenableBuilder<bool>(
+      valueListenable: AdsService.adsReady,
+      builder: (context, ready, _) =>
+          ready ? _buildBanner() : const SizedBox.shrink(),
+    );
+  }
 
+  Widget _buildBanner() {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth.truncate();
