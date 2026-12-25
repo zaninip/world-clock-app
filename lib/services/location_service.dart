@@ -36,7 +36,7 @@ class LocationService {
         desiredAccuracy: LocationAccuracy.low,
       );
 
-      debugPrint('Posizione ottenuta: ${position.latitude}, ${position.longitude}');
+      debugPrint('Posizione ottenuta');
 
       // Usa l'API di GeoNames per ottenere il timezone preciso
       final timezone = await _getTimezoneFromAPI(
@@ -62,7 +62,7 @@ class LocationService {
         '&username=$_geonamesUsername'
       );
 
-      debugPrint('Chiamata API timezone: $url');
+      debugPrint('Chiamata API timezone');
 
       final response = await http.get(url);
 
@@ -81,10 +81,11 @@ class LocationService {
         }
       }
 
-      debugPrint('Fallback a UTC - response: ${response.body}');
+      debugPrint('Fallback a UTC - status: ${response.statusCode}');
       return 'UTC';
     } catch (e) {
-      debugPrint('Errore nell\'ottenere timezone da API: $e');
+      // The exception text can include the URL, and so the coordinates.
+      debugPrint('Errore nell\'ottenere timezone da API: ${e.runtimeType}');
       return 'UTC';
     }
   }
