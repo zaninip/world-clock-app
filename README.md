@@ -52,6 +52,7 @@
   - `http` - API calls
   - `shared_preferences` - Local data persistence
   - `intl` - Date/time formatting
+  - `google_mobile_ads` - AdMob banner ads and consent form (Android only)
 
 ---
 
@@ -85,9 +86,20 @@
      static const String _username = 'YOUR_GEONAMES_USERNAME';
 ```
 
-4. **Run the app:**
+4. **Configure AdMob (Android):**
+   - Debug builds always show Google's test ads
+   - To publish your own version, replace the App ID in `android/app/src/main/AndroidManifest.xml` and `_bannerAdUnitId` in `lib/services/ads_service.dart`
+
+5. **Run the app:**
 ```bash
    flutter run
+```
+
+On Android, debug builds are installed as a separate app called "World Clock Debug".
+
+To test the consent form as if the device were in Europe, pass the hashed device ID that `UserMessagingPlatform` prints in logcat:
+```bash
+   flutter run --dart-define=UMP_TEST_DEVICE=<hashed_device_id>
 ```
 
 ---
@@ -99,10 +111,12 @@ lib/
 ├── models/
 │   └── city.dart            # City data model
 ├── services/
+│   ├── ads_service.dart     # Ad consent and AdMob setup
 │   ├── city_service.dart    # City search functionality
 │   ├── favorites_service.dart  # Favorites management
 │   └── location_service.dart   # Geolocation handling
 └── widgets/
+    ├── ad_banner.dart       # AdMob banner
     ├── city_search.dart     # Search bar widget
     └── world_clock.dart     # Analog clock widget
 ```
@@ -149,9 +163,12 @@ The collaboration between human creativity and AI assistance enabled rapid devel
 
 ## 🔐 Privacy
 
-- **Location data** is used only to determine your local timezone
-- No personal data is collected, stored, or shared
-- All data remains on your device
+- **Location** (optional) is sent to GeoNames only to find your local timezone, and is not saved by the app
+- **City searches** are sent to GeoNames to get the results
+- **Favorite cities** stay on your device
+- **Ads** are provided by Google AdMob, which collects device data. Where the law requires it, the app asks for consent first
+
+Read the full [Privacy Policy](https://zaninip.github.io/world-clock-app/privacy-policy).
 
 ---
 
