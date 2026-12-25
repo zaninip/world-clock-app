@@ -41,6 +41,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appName"] = "World Clock"
     }
 
     signingConfigs {
@@ -53,6 +54,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Separate ID and name, so it can be installed alongside the store version.
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appName"] = "World Clock Debug"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
         }
